@@ -576,7 +576,7 @@
         b.y = H / 2 + rand(-80, 80);
         b.r = ballRadius() * b.sizeK;
         b.vx = rand(-200, 200); b.vy = rand(-200, 200);
-        b.sq = 0.7; b.sqV = -0.4; b.sqAng = rand(0, TAU);
+        b.sq = 0.7; b.sqV = 4; b.sqAng = rand(0, TAU);
         balls.push(b);
         burst(b.x, b.y, b.tex, 0.7);
       }
@@ -703,7 +703,7 @@
     b.vy += uy * power;
     b.boost = Math.min(3000, b.boost + power * 1.15);
     b.ang = Math.atan2(b.vy, b.vx);
-    b.sqV -= clamp(power / 900, 0.35, 1.5);
+    b.sqV += clamp(power / 90, 3, 11);
     b.sqAng = Math.atan2(uy, ux);
     b.vrot += (Math.random() - 0.5) * 3.4 + (ux * uy) * 3;
     b.flash = 1;
@@ -715,7 +715,7 @@
 
   function wallBounce(b, nx, ny, impact) {
     if (impact > 130) {
-      b.sqV -= clamp(impact / 2200, 0.15, 0.8);
+      b.sqV += clamp(impact / 180, 2, 10);
       b.sqAng = Math.atan2(ny, nx);
       if (impact > 320) playBoop(clamp(impact / 2200, 0.12, 0.6));
     }
@@ -792,7 +792,7 @@
 
       // 스쿼시 스프링
       if (Math.abs(b.sq) > 0.0005 || Math.abs(b.sqV) > 0.0005) {
-        b.sqV += (-b.sq * 300 - b.sqV * 16) * dt;
+        b.sqV += (-b.sq * 520 - b.sqV * 17) * dt;
         b.sq += b.sqV * dt;
         if (b.sq > 0.85) { b.sq = 0.85; b.sqV *= 0.5; }
         if (b.sq < -0.3) { b.sq = -0.3; b.sqV *= 0.5; }
@@ -806,7 +806,7 @@
           b.rest = 0;
           b.vy = -rand(420, 950);
           b.vx += rand(-120, 120);
-          b.sqV -= 0.6; b.sqAng = Math.PI / 2;
+          b.sqV += 6; b.sqAng = Math.PI / 2;
           playBoop(0.16);
         }
       }
@@ -845,9 +845,9 @@
 
         var imp = Math.abs(vn);
         if (imp > 90) {
-          var s = clamp(imp / 2200, 0.08, 0.75);
-          a.sqV -= s; a.sqAng = Math.atan2(ny, nx);
-          c.sqV -= s; c.sqAng = Math.atan2(ny, nx);
+          var s = clamp(imp / 160, 1.2, 8);
+          a.sqV += s; a.sqAng = Math.atan2(ny, nx);
+          c.sqV += s; c.sqAng = Math.atan2(ny, nx);
           if (imp > 300) { playTok(clamp(imp / 2000, 0.12, 0.7), (i + j) % 3); shakeBy(clamp(imp / 900, 0, 4)); }
         }
         if (!SET.gravity) { a.ang = Math.atan2(a.vy, a.vx); c.ang = Math.atan2(c.vy, c.vx); }
@@ -909,7 +909,7 @@
     ctx.translate(b.x, b.y);
     if (Math.abs(sq) > 0.003) {
       ctx.rotate(b.sqAng);
-      ctx.scale(1 - sq * 0.32, 1 + sq * 0.22);
+      ctx.scale(1 - sq * 0.42, 1 + sq * 0.27);
       ctx.rotate(-b.sqAng);
     }
     if (SET.theme !== 'light' && HALO[b.tex]) {
@@ -1561,7 +1561,7 @@
       b.boost = 260;
       b.ang = rand(0, TAU);
       b.vx = Math.cos(b.ang) * 220; b.vy = Math.sin(b.ang) * 220;
-      b.sq = 0.5; b.sqV = -0.3; b.sqAng = b.ang;
+      b.sq = 0.5; b.sqV = 3.5; b.sqAng = b.ang;
     }
   }
 
@@ -1707,6 +1707,7 @@
     cam: CAM,
     set: SET,
     effects: function () { return effects.length; },
+    audio: function () { return AC ? AC.state : null; },
     ready: function () { return READY === 1; }
   };
 
