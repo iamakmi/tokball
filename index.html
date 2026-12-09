@@ -1526,7 +1526,7 @@
     detFails: 0,
     hits: 0,              // 확인용: 손뼈로 공을 친 횟수
     detected: 0,          // 확인용: 손을 찾은 프레임 수
-    cost: 0, skipUntil: 0, gap: 0, lastDetectTs: 0
+    cost: 0, gap: 0, lastDetectTs: 0
   };
 
   function handStatus() {
@@ -1621,8 +1621,7 @@
   function handDetect(ts) {
     var v = CAM.video;
     if (!HAND.lm || !v || v.readyState < 2) return;
-    if (HAND.skipUntil && ts < HAND.skipUntil) return;   // 느린 기기에서는 추적을 살짝 건너뛰어 부드럽게
-    if (HAND.lastDetectTs && ts - HAND.lastDetectTs < HAND.gap) return;
+    if (HAND.lastDetectTs && ts - HAND.lastDetectTs < HAND.gap) return;   // 느린 기기에서는 추적을 살짝 건너뛰어 부드럽게
     if (v.currentTime === HAND.lastTime) return;   // 새 프레임이 없으면 건너뛴다
     HAND.lastTime = v.currentTime;
     HAND.lastDetectTs = ts;
@@ -1796,11 +1795,6 @@
         }
       }
     }
-  }
-
-  function hexA(hex, a) {
-    var n = parseInt(hex.slice(1), 16);
-    return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
   }
 
   // 형광 뼈 그리기 — 번지는 빛 → 선명한 뼈대 → 관절 노드
