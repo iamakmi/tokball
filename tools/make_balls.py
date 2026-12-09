@@ -7,6 +7,7 @@
 - 입체 광택·그림자는 웹앱이 매 프레임 그리므로 텍스처에는 넣지 않는다(공이 굴러도 빛은 고정).
 """
 from pathlib import Path
+import sys
 import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage
@@ -15,10 +16,14 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "assets"
 OUT.mkdir(parents=True, exist_ok=True)
 
+# 원본 손글씨 사진 3장. 저장소에는 결과물(assets/tok-*.png)만 들어 있다.
+# 사용: python3 tools/make_balls.py /사진이_있는_폴더
+BASE = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path("/workspace/attachments/2026-12-09")
+
 SRC = {
-    "tok-a": "attachments/2026-12-09/1000023310-0f67a90683664007a39820f8fa2ba539.jpg",
-    "tok-b": "attachments/2026-12-09/1000023311-1e60909adf294db5af61c12c8acd6d70.jpg",
-    "tok-c": "attachments/2026-12-09/1000023312-a862089e955a46039130b172ea944b15.jpg",
+    "tok-a": "1000023310-0f67a90683664007a39820f8fa2ba539.jpg",  # 핑크 바탕 + 파란 '똑'
+    "tok-b": "1000023311-1e60909adf294db5af61c12c8acd6d70.jpg",  # 노랑 바탕 + 핑크 '똑'
+    "tok-c": "1000023312-a862089e955a46039130b172ea944b15.jpg",  # 파랑 바탕 + 노란 '똑'
 }
 SIZE = 512
 FIT = 0.86  # 원 지름 대비 글자 지름
@@ -36,7 +41,10 @@ def dominant_bg(arr):
 
 
 def build(name, src):
-    im = Image.open(ROOT.parent.parent / src if not Path(src).is_absolute() else src).convert("RGB")
+    path = Path(src) if Path(src).is_absolute() else BASE / src
+    if not path.exists():
+        raise SystemExit(f"원본 사진을 찾지 못했어요: {path}\n사용법: python3 tools/make_balls.py <사진 폴더>")
+    im = Image.open(path).convert("RGB")
     a = np.asarray(im).astype(np.float64)
     bg = dominant_bg(a)
 
