@@ -970,8 +970,8 @@
     for (var i = 0; i < CAM.targets.length; i++) {
       var tg = CAM.targets[i];
       var s = clamp(tg.strength, 0, 1);
-      var g = 1.7;
-      ctx.globalAlpha = 0.20 + s * 0.30;
+      var g = 1.35;
+      ctx.globalAlpha = 0.16 + s * 0.26;
       ctx.drawImage(glow, tg.x - reach * g / 2, tg.y - reach * g / 2, reach * g, reach * g);
       ctx.globalAlpha = 0.28 + s * 0.34;
       ctx.strokeStyle = isLight() ? 'rgba(214,40,96,.8)' : 'rgba(120,235,255,.9)';
