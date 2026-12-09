@@ -1478,9 +1478,24 @@
      손뼈 — MediaPipe HandLandmarker (관절 21개 · 2손)
      ══════════════════════════════════════════════════ */
   var MP_VER = '0.10.14';
-  var MP_BUNDLE = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@' + MP_VER + '/vision_bundle.mjs';
-  var MP_WASM = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@' + MP_VER + '/wasm';
+  var MP_HOSTS = [
+    'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@' + MP_VER,
+    'https://unpkg.com/@mediapipe/tasks-vision@' + MP_VER
+  ];
   var MP_MODEL = 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
+
+  // 라이브러리는 한 곳이 막혀 있으면 다른 CDN으로 넘어간다
+  function loadVision(i) {
+    i = i || 0;
+    if (!MP_HOSTS[i]) return Promise.reject(new Error('vision bundle unavailable'));
+    return import(MP_HOSTS[i] + '/vision_bundle.mjs').then(function (mod) {
+      if (!mod || !mod.FilesetResolver || !mod.HandLandmarker) throw new Error('bundle exports missing');
+      return { mod: mod, base: MP_HOSTS[i] };
+    }).catch(function (err) {
+      if (MP_HOSTS[i + 1]) return loadVision(i + 1);
+      throw err;
+    });
+  }
 
   // 21개 관절을 잇는 뼈대
   var BONES = [
@@ -1552,10 +1567,9 @@
     HAND.state = 'loading';
     HAND.err = '';
     handStatus();
-    import(MP_BUNDLE).then(function (mod) {
-      var FilesetResolver = mod.FilesetResolver, HandLandmarker = mod.HandLandmarker;
-      if (!FilesetResolver || !HandLandmarker) throw new Error('vision bundle exports missing');
-      return FilesetResolver.forVisionTasks(MP_WASM).then(function (fileset) {
+    loadVision(0).then(function (v) {
+      var FilesetResolver = v.mod.FilesetResolver, HandLandmarker = v.mod.HandLandmarker;
+      return FilesetResolver.forVisionTasks(v.base + '/wasm').then(function (fileset) {
         var opts = {
           baseOptions: { modelAssetPath: MP_MODEL, delegate: 'GPU' },
           runningMode: 'VIDEO',
