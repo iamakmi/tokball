@@ -313,7 +313,7 @@
   <button class="btn" id="camPip" type="button" aria-pressed="true" title="미리보기 보이기/숨 기기">
     <svg class="ico"><use href="#i-eye"/></svg><span class="lbl">미리보기</span>
   </button>
-  <button class="btn" id="boneToggle" type="button" aria-pressed="true" title="손뼈(형광 스켈레톤) 표시 (B)">
+  <button class="btn" id="boneToggle" type="button" aria-pressed="true" title="손뼈(X-ray · 형광) 표시 (B)">
     <svg class="ico"><use href="#i-bone"/></svg><span class="lbl">손뼈</span>
   </button>
   <button class="btn" id="boneColor" type="button" title="손뼈 스타일 바꾸기 — X-ray · 라임 · 시안 · 핑크">
@@ -1255,9 +1255,9 @@
       syncUI();
       if (load('tok.camSeen', false) !== true) {
         save('tok.camSeen', true);
-        hint('카메라가 켜졌어요. 손이 형광 손뼈로 보이고, 그 손으로 공을 톡! 칠 수 있어요 — 영상은 이 기기 안에서만 쓰고 어디로도 보내지 않아요', 7000);
+        hint('카메라가 켜졌어요. 손이 X-ray 손뼈로 보이고, 그 손으로 공을 톡! 칠 수 있어요 — 영상은 이 기기 안에서만 쓰고 어디로도 보내지 않아요', 7000);
       } else {
-        hint('손을 화면에 보여 주세요 — 형광 손뼈가 공을 톡! 칠 수 있어요', 4500);
+        hint('손을 화면에 보여 주세요 — X-ray 손뼈가 공을 톡! 칠 수 있어요', 4500);
       }
       return;
     }
@@ -1679,8 +1679,8 @@
       handStatus();
       if (CAM.on) {
         hint(retrying
-          ? '손뼈 추적을 다시 연결했어요 — 이제 손이 형광 뼈로 보여요'
-          : '손뼈 추적이 켜졌어요 — 손이 형광 뼈로 나타나고, 그 손으로 공을 톡! 칠 수 있어요', 5200);
+          ? '손뼈 추적을 다시 연결했어요 — 이제 손이 X-ray 뼈로 보여요'
+          : '손뼈 추적이 켜졌어요 — 손이 X-ray 뼈로 나타나고, 그 손으로 공을 톡! 칠 수 있어요', 5200);
       }
     }).catch(function (err) {
       if (HAND.gen !== gen) return;
