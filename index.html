@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
-<meta name="description" content="손글씨 '똑' 세 글자를 동그란 공으로 만들었어요. 손으로 톡! 치면 통통 튀는 인터랙티브 화면 — 카메라 손 추적 지원.">
+<meta name="description" content="손글씨 '똑' 세 글자를 동그란 공으로 만들었어요. 손으로 톡! 치면 통통 튀고, 오므려 잡아 던질 수도 있는 인터랙티브 화면 — 카메라 손 추적 지원.">
 <title>똑공 · tokball</title>
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="assets/tok-b.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="똑공 · 톡 치면 튀어요">
-<meta property="og:description" content="손글씨 '똑' 공을 손으로 톡! 치면 통통 튀어요. 카메라를 켜면 진짜 손으로 칠 수 있어요.">
+<meta property="og:description" content="손글씨 '똑' 공을 손으로 톡! 치면 통통 튀고, 오므려 잡아 던질 수도 있어요. 카메라를 켜면 진짜 손으로 잡고 던질 수 있어요.">
 <meta property="og:image" content="https://iamakmi.github.io/tokball/assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <style>
@@ -124,15 +124,15 @@
     position:fixed;left:50%;bottom:calc(var(--barh, 54px) + 26px + env(safe-area-inset-bottom));
     transform:translate(-50%,8px);
     display:none;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;
-    padding:7px 10px;border-radius:16px;max-width:min(calc(100vw - 20px),620px);
+    padding:7px 10px;border-radius:16px;width:max-content;max-width:min(calc(100vw - 20px),880px);
     background:var(--panel);border:1px solid var(--brd);
     backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2);
     box-shadow:var(--shadow);z-index:19;
     opacity:0;transition:opacity .25s ease, transform .25s ease;
   }
   body.cam-on .campanel{display:flex;opacity:1;transform:translate(-50%,0)}
-  body.cam-on .hint{bottom:calc(var(--barh, 54px) + 90px + env(safe-area-inset-bottom))}
-  body.cam-on.campanel-wrap .hint{bottom:calc(var(--barh, 54px) + 140px + env(safe-area-inset-bottom))}
+  /* 안내 말풍선은 카메라 패널의 실제 높이(--panelh)만큼 위로 올린다 */
+  body.cam-on .hint{bottom:calc(var(--barh, 54px) + var(--panelh, 52px) + 34px + env(safe-area-inset-bottom))}
   .campanel .btn{height:34px;font-size:12px;padding:0 10px;border-radius:11px}
   .sens{
     display:flex;align-items:center;gap:8px;padding:0 6px;font:700 12px/1 inherit;color:var(--txt-dim);
@@ -149,6 +149,17 @@
   }
   .sens input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:var(--accent)}
   .sens b{min-width:26px;text-align:right;color:var(--txt);font-weight:800}
+  /* 한 줄 손 안내 — 오므려 잡기 · 펴서 던지기 */
+  .grabtip{
+    display:none;align-items:center;gap:6px;height:34px;padding:0 9px;border-radius:11px;
+    font:700 11.5px/1 inherit;color:var(--txt-dim);white-space:nowrap;letter-spacing:-.01em;
+  }
+  .grabtip.show{display:inline-flex}
+  .grabtip u{
+    width:5px;height:5px;border-radius:50%;background:var(--accent);box-shadow:0 0 7px var(--accent);
+    display:block;text-decoration:none;
+  }
+
   /* 손뼈 모델 상태 칩 */
   .camstat{
     display:none;align-items:center;gap:6px;height:34px;padding:0 9px;border-radius:11px;
@@ -253,8 +264,7 @@
     .sens{font-size:11.5px;gap:6px;height:32px;padding:0 2px}
     .sens input[type=range]{width:56px}
     .camstat{height:32px;font-size:11px;padding:0 7px}
-    body.cam-on .hint{bottom:calc(var(--barh, 96px) + 84px + env(safe-area-inset-bottom))}
-    body.cam-on.campanel-wrap .hint{bottom:calc(var(--barh, 96px) + 118px + env(safe-area-inset-bottom))}
+    body.cam-on .hint{bottom:calc(var(--barh, 96px) + var(--panelh, 66px) + 18px + env(safe-area-inset-bottom))}
     #pip{width:104px;top:calc(52px + env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));border-radius:12px}
     #pip .tag{font-size:8px}
     .brand{padding:6px 11px 6px 7px}
@@ -319,6 +329,7 @@
   <button class="btn" id="boneColor" type="button" title="손뼈 스타일 바꾸기 — X-ray · 라임 · 시안 · 핑크">
     <svg class="ico"><use href="#i-swatch"/></svg><span class="lbl" id="boneColorLbl">X-ray</span>
   </button>
+  <span class="grabtip" id="grabTip" aria-hidden="true"><u></u>오므려 잡기 · 펴서 던지기</span>
   <span class="camstat" id="camStat" role="status" aria-live="polite"><i></i><span id="camStatText">손뼈 모델 준비 중…</span></span>
   <label class="sens" for="sensRange" title="손 움직임 감도">감도
     <input id="sensRange" type="range" min="0.4" max="2.4" step="0.1" value="1" aria-label="손 움직임 감도">
@@ -596,6 +607,8 @@
 
   function setCount(n) {
     var old = balls.length;
+    releaseGrabs();
+    releasePointerHold(true);
     SET.count = n;
     save('tok.count', n);
     if (n > old) {
@@ -620,6 +633,8 @@
   }
 
   function resetAll() {
+    releaseGrabs();
+    releasePointerHold(true);
     layoutBalls(SET.count);
     for (var i = 0; i < balls.length; i++) {
       var b = balls[i];
@@ -631,7 +646,7 @@
   /* ══════════════════════════════════════════════
      소리
      ══════════════════════════════════════════════ */
-  var AC = null, noiseBuf = null;
+  var AC = null, noiseBuf = null, noiseBufLong = null;
   function audioCtx() {
     if (SET.muted) return null;
     if (!AC) {
@@ -649,6 +664,15 @@
     var d = noiseBuf.getChannelData(0);
     for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2);
     return noiseBuf;
+  }
+  // 길게 뽑는 바람 소리용(던지기)
+  function getNoiseLong(ac) {
+    if (noiseBufLong && noiseBufLong.sampleRate === ac.sampleRate) return noiseBufLong;
+    var len = Math.floor(ac.sampleRate * 0.3);
+    noiseBufLong = ac.createBuffer(1, len, ac.sampleRate);
+    var d = noiseBufLong.getChannelData(0);
+    for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 1.2);
+    return noiseBufLong;
   }
   function playTok(power, tex) {
     var ac = audioCtx();
@@ -693,6 +717,64 @@
     o.connect(g); g.connect(ac.destination); o.start(t0); o.stop(t0 + 0.18);
   }
 
+  // 손에 공이 붙는 순간 — 은은한 "뾱/촥"
+  function playGrab() {
+    var ac = audioCtx();
+    if (!ac) return;
+    var t0 = ac.currentTime + 0.001;
+    var o = ac.createOscillator(); o.type = 'sine';
+    o.frequency.setValueAtTime(290 + rand(-20, 25), t0);
+    o.frequency.exponentialRampToValueAtTime(660, t0 + 0.05);
+    o.frequency.exponentialRampToValueAtTime(430, t0 + 0.15);
+    var g = ac.createGain();
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(0.16, t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.17);
+    o.connect(g); g.connect(ac.destination);
+    o.start(t0); o.stop(t0 + 0.19);
+
+    var src = ac.createBufferSource(); src.buffer = getNoise(ac);
+    var lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 860;
+    var ng = ac.createGain();
+    ng.gain.setValueAtTime(0.0001, t0);
+    ng.gain.exponentialRampToValueAtTime(0.11, t0 + 0.01);
+    ng.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.09);
+    src.connect(lp); lp.connect(ng); ng.connect(ac.destination);
+    src.start(t0); src.stop(t0 + 0.1);
+  }
+
+  // 던질 때 — 바람을 가르는 "휙"
+  function playThrow(power) {
+    var ac = audioCtx();
+    if (!ac) return;
+    var t0 = ac.currentTime + 0.001;
+    var src = ac.createBufferSource(); src.buffer = getNoiseLong(ac);
+    var bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 0.75;
+    bp.frequency.setValueAtTime(520, t0);
+    bp.frequency.exponentialRampToValueAtTime(2400 + rand(0, 500), t0 + 0.15);
+    var g = ac.createGain();
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(0.09 + 0.13 * clamp(power, 0.1, 1), t0 + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.19);
+    src.connect(bp); bp.connect(g); g.connect(ac.destination);
+    src.start(t0); src.stop(t0 + 0.2);
+  }
+
+  // 살며시 놓을 때 — 아주 작은 톡
+  function playDrop() {
+    var ac = audioCtx();
+    if (!ac) return;
+    var t0 = ac.currentTime + 0.001;
+    var o = ac.createOscillator(); o.type = 'sine';
+    o.frequency.setValueAtTime(300, t0);
+    o.frequency.exponentialRampToValueAtTime(210, t0 + 0.09);
+    var g = ac.createGain();
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(0.07, t0 + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.1);
+    o.connect(g); g.connect(ac.destination); o.start(t0); o.stop(t0 + 0.12);
+  }
+
   /* ══════════════════════════════════════════════
      이펙트
      ══════════════════════════════════════════════ */
@@ -725,7 +807,7 @@
   var GRAV = 1550;
 
   function poke(b, ux, uy, power, silent) {
-    if (!b || power <= 0) return;
+    if (!b || power <= 0 || b.held) return;
     var m = hypot(ux, uy) || 1;
     ux /= m; uy /= m;
     b.vx += ux * power;
@@ -756,6 +838,24 @@
     for (i = 0; i < balls.length; i++) {
       b = balls[i];
       if (b.cd > 0) b.cd -= dt;
+
+      // 손(또는 포인터)에 잡혀 있으면 중력·벽·흔들림 없이 그 자리를 부드럽게 따라간다
+      if (b.held) {
+        var thx = b.holdTX == null ? b.x : b.holdTX;
+        var thy = b.holdTY == null ? b.y : b.holdTY;
+        var kf = 1 - Math.exp(-26 * dt);
+        b.x += (clamp(thx, b.r, Math.max(b.r, W - b.r)) - b.x) * kf;
+        b.y += (clamp(thy, b.r, Math.max(b.r, H - 4 - b.r)) - b.y) * kf;
+        b.rot += b.vrot * dt * 0.4;
+        b.flash *= Math.exp(-7 * dt);
+        if (Math.abs(b.sq) > 0.0005 || Math.abs(b.sqV) > 0.0005) {
+          b.sqV += (-b.sq * 520 - b.sqV * 17) * dt;
+          b.sq += b.sqV * dt;
+          if (b.sq > 0.85) { b.sq = 0.85; b.sqV *= 0.5; }
+          if (b.sq < -0.3) { b.sq = -0.3; b.sqV *= 0.5; }
+        }
+        continue;
+      }
 
       if (SET.gravity) {
         b.vy += GRAV * dt;
@@ -852,20 +952,23 @@
         if (d2 >= minD * minD || d2 < 0.0001) continue;
         var d = Math.sqrt(d2);
         var nx = dx / d, ny = dy / d;
-        var ma = a.r * a.r, mc = c.r * c.r;
-        var tm = ma + mc;
+        // 잡힌 공은 손이 붙잡고 있으므로 무한히 무거운 것처럼 다룬다
+        var wa = a.held ? 0 : 1 / (a.r * a.r);
+        var wc = c.held ? 0 : 1 / (c.r * c.r);
+        var wsum = wa + wc;
+        if (wsum <= 0) continue;
         // 겹침 보정
         var pen = minD - d;
-        a.x -= nx * pen * (mc / tm); a.y -= ny * pen * (mc / tm);
-        c.x += nx * pen * (ma / tm); c.y += ny * pen * (ma / tm);
+        a.x -= nx * pen * (wc / wsum); a.y -= ny * pen * (wc / wsum);
+        c.x += nx * pen * (wa / wsum); c.y += ny * pen * (wa / wsum);
         // 탄성 충돌
         var rvx = c.vx - a.vx, rvy = c.vy - a.vy;
         var vn = rvx * nx + rvy * ny;
         if (vn > 0) continue;
         var rest = 0.94;
-        var jimp = -(1 + rest) * vn / (1 / ma + 1 / mc);
-        a.vx -= (jimp * nx) / ma; a.vy -= (jimp * ny) / ma;
-        c.vx += (jimp * nx) / mc; c.vy += (jimp * ny) / mc;
+        var jimp = -(1 + rest) * vn / wsum;
+        a.vx -= jimp * nx * wa; a.vy -= jimp * ny * wa;
+        c.vx += jimp * nx * wc; c.vy += jimp * ny * wc;
         // 살짝 미끄러지며 회전
         var tx = -ny, ty = nx;
         var vt = rvx * tx + rvy * ty;
@@ -936,6 +1039,23 @@
     var sq = clamp(b.sq, -0.3, 0.85);
     ctx.save();
     ctx.translate(b.x, b.y);
+    // 잡힌 공 — 테두리가 숨쉬듯 빛나 "들려 있다"는 걸 바로 알게
+    if (b.held) {
+      var gcol = BALLS_COLOR[b.tex].glow;
+      var pulse = 0.5 + 0.5 * Math.sin(tNow * 6.5 + b.seed);
+      ctx.save();
+      ctx.globalAlpha = 0.5 + 0.28 * pulse;
+      ctx.strokeStyle = gcol + '0.92)';
+      ctx.lineWidth = 2.4 + pulse * 1.4;
+      ctx.shadowColor = gcol + '1)';
+      ctx.shadowBlur = 16 + 12 * pulse;
+      ctx.beginPath(); ctx.arc(0, 0, b.r + 6 + pulse * 4.5, 0, TAU); ctx.stroke();
+      ctx.globalAlpha = 0.32 + 0.2 * pulse;
+      ctx.lineWidth = 1.2;
+      ctx.shadowBlur = 8;
+      ctx.beginPath(); ctx.arc(0, 0, b.r + 1.6, 0, TAU); ctx.stroke();
+      ctx.restore();
+    }
     if (Math.abs(sq) > 0.003) {
       ctx.rotate(b.sqAng);
       ctx.scale(1 - sq * 0.42, 1 + sq * 0.27);
@@ -1026,6 +1146,7 @@
     var best = null, bestD = 1e9;
     for (var i = 0; i < balls.length; i++) {
       var b = balls[i];
+      if (b.held) continue;
       var d = hypot(b.x - x, b.y - y);
       if (d < b.r + (pad || 0) && d < bestD) { bestD = d; best = b; }
     }
@@ -1035,17 +1156,32 @@
   function pointerDown(e) {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     var p = canvasPoint(e);
-    pointers[e.pointerId] = { x: p.x, y: p.y, px: p.x, py: p.y, vx: 0, vy: 0, t: performance.now(), down: true };
-    cvs.setPointerCapture && cvs.setPointerCapture(e.pointerId);
-    // 누르는 즉시 살짝 밀어 준다(누르고 있는 공이 손끝에 붙는 느낌)
+    var now = performance.now();
+    pointers[e.pointerId] = {
+      x: p.x, y: p.y, px: p.x, py: p.y, vx: 0, vy: 0, t: now, down: true,
+      grab: null, held: null, moved: 0, x0: p.x, y0: p.y, t0: now, hoffx: 0, hoffy: 0
+    };
+    cvs.setPointerCapture && (function () { try { cvs.setPointerCapture(e.pointerId); } catch (err) {} })();
+    // 누른 공은 끌면 잡히고, 짧게 떼면 톡 친다
     var b = hitBallAt(p.x, p.y, 4);
-    if (b) {
-      var a = rand(0, TAU);
-      poke(b, Math.cos(a) * 0.25 + (p.x - b.x) * -0.02, Math.sin(a) * 0.25 + (p.y - b.y) * -0.02, 260, false);
-    } else {
-      audioCtx();
-    }
+    if (b) pointers[e.pointerId].grab = b;
+    else audioCtx();
     if (!firstHitDone) { firstHitDone = true; hintHide(); }
+  }
+
+  // 마우스·터치로 꾹 누른 채 끌기 시작 — 공을 손에 붙인다
+  function pointerGrab(p, id, q) {
+    var b = p.grab;
+    if (!b || b.held) return;
+    p.hoffx = b.x - q.x; p.hoffy = b.y - q.y;
+    b.held = 'ptr'; b.holdPtr = id;
+    b.holdTX = b.x; b.holdTY = b.y;
+    b.cd = 0;
+    p.held = b;
+    GRAB.grabs++;
+    playGrab();
+    effects.push({ kind: 'ring', x: b.x, y: b.y, r: b.r * 0.55, rMax: b.r * 2.0, t: 0, life: 0.46, color: BALLS_COLOR[b.tex].ink });
+    if (!GRAB.hinted) { GRAB.hinted = true; hint('잡았어요 — 끌어 옮기고, 손을 떼면 던져요', 3400); }
   }
 
   function pointerMove(e) {
@@ -1065,13 +1201,25 @@
     p.vx = p.vx * 0.55 + vx * 0.45;
     p.vy = p.vy * 0.55 + vy * 0.45;
 
+    // 누른 공을 끌기 시작하면 잡기, 잡고 있으면 포인터를 따라 옮긴다
+    if (p.grab && !p.held) {
+      var moved = hypot(q.x - p.x0, q.y - p.y0);
+      if (moved > p.moved) p.moved = moved;
+      if (p.moved > 9) pointerGrab(p, e.pointerId, q);
+    }
+    if (p.held) {
+      p.held.holdTX = q.x + p.hoffx;
+      p.held.holdTY = q.y + p.hoffy;
+      return;
+    }
+
     var speed = hypot(p.vx, p.vy);
     if (!p.down || speed < 220) return;
 
     // 스치는 경로 위의 공을 차례로 톡
     for (var i = 0; i < balls.length; i++) {
       var b = balls[i];
-      if (b.cd > 0) continue;
+      if (b.cd > 0 || b.held) continue;
       var d = distToSegment(b.x, b.y, p.px, p.py, p.x, p.y);
       if (d > b.r + 6) continue;
       var ux = p.vx / speed * 0.82 + (b.x - p.x) / (hypot(b.x - p.x, b.y - p.y) || 1) * 0.18;
@@ -1089,11 +1237,48 @@
     if (!p) return;
     var now = performance.now();
     var speed = hypot(p.vx, p.vy);
+    // 잡고 있었다면 놓으며 던진다(느리면 살며시)
+    if (p.held) {
+      var b = p.held;
+      var k = clamp(SET.sens, 0.4, 2.4);
+      var vx = p.vx * 1.05 * k, vy = p.vy * 1.05 * k;
+      var vsp = hypot(vx, vy);
+      if (e.type === 'pointercancel' || speed < 150) {
+        b.vx = p.vx * 0.3; b.vy = p.vy * 0.3;
+        b.boost = clamp(hypot(b.vx, b.vy), 0, 420);
+        playDrop();
+      } else {
+        if (vsp > 2900) { vx *= 2900 / vsp; vy *= 2900 / vsp; vsp = 2900; }
+        b.vx = vx; b.vy = vy;
+        b.boost = Math.min(3000, b.boost + vsp * 1.15);
+        b.ang = Math.atan2(vy, vx);
+        b.sqV += clamp(vsp / 260, 2, 9); b.sqAng = Math.atan2(vy, vx);
+        b.flash = 1;
+        playThrow(clamp(vsp / 2200, 0.15, 1));
+        throwFx(b, clamp(vsp / 1900, 0.2, 1));
+        GRAB.throws++; GRAB.lastThrowSpeed = Math.round(vsp);
+      }
+      b.cd = 0.22; b.held = null; b.holdPtr = 0;
+      delete pointers[e.pointerId];
+      return;
+    }
+    // 짧게 눌렀다 떼면 톡 (공을 누른 경우)
+    if (p.grab && p.moved < 10) {
+      var t = p.grab;
+      if (speed > 260) {
+        poke(t, p.vx / speed, p.vy / speed, clamp(speed * 1.4, 420, 2500), false);
+      } else {
+        var a = rand(0, TAU);
+        poke(t, Math.cos(a) * 0.25 + (p.x - t.x) * -0.02, Math.sin(a) * 0.25 + (p.y - t.y) * -0.02, 260, false);
+      }
+      delete pointers[e.pointerId];
+      return;
+    }
     if (speed > 320) {
-      var b = hitBallAt(p.x, p.y, 26);
-      if (b) {
+      var b2 = hitBallAt(p.x, p.y, 26);
+      if (b2) {
         var ux = p.vx / speed, uy = p.vy / speed;
-        poke(b, ux, uy, clamp(speed * 1.5, 520, 2700), false);
+        poke(b2, ux, uy, clamp(speed * 1.5, 520, 2700), false);
       }
     }
     delete pointers[e.pointerId];
@@ -1255,9 +1440,9 @@
       syncUI();
       if (load('tok.camSeen', false) !== true) {
         save('tok.camSeen', true);
-        hint('카메라가 켜졌어요. 손이 X-ray 손뼈로 보이고, 그 손으로 공을 톡! 칠 수 있어요 — 영상은 이 기기 안에서만 쓰고 어디로도 보내지 않아요', 7000);
+        hint('카메라가 켜졌어요. 손이 X-ray 손뼈로 보이고, 그 손으로 공을 톡! 치거나 오므려 잡아 던질 수 있어요 — 영상은 이 기기 안에서만 쓰고 어디로도 보내지 않아요', 7000);
       } else {
-        hint('손을 화면에 보여 주세요 — X-ray 손뼈가 공을 톡! 칠 수 있어요', 4500);
+        hint('손을 화면에 보여 주세요 — 손뼈로 톡! 치거나, 오므려 잡아 던질 수 있어요', 4500);
       }
       return;
     }
@@ -1285,6 +1470,7 @@
     CAM.on = false; CAM.ready = false; CAM.last = 0; CAM.prev = null;
     CAM.targets.length = 0;
     handUnwatch();
+    releaseGrabs();
     HAND.hands.length = 0; HAND.present = false; HAND.lastTime = -1; HAND.lastTs = 0; HAND.stall = 0; HAND.detFails = 0;
     handStatus();
     syncUI();
@@ -1472,7 +1658,7 @@
       if (sp < 210) continue;
       for (var j = 0; j < balls.length; j++) {
         var b = balls[j];
-        if (b.cd > 0) continue;
+        if (b.cd > 0 || b.held) continue;
         var dx = b.x - tg.x, dy = b.y - tg.y;
         var d = hypot(dx, dy);
         if (d > b.r + reach) continue;
@@ -1599,6 +1785,8 @@
       var t = $('#camStatText');
       if (t) t.textContent = txt;
     }
+    var gt = $('#grabTip');
+    if (gt) gt.classList.toggle('show', on && HAND.state === 'ready');
     document.body.classList.toggle('hand-load', on && HAND.state === 'loading');
     document.body.classList.toggle('hand-retry', on && HAND.state === 'retry');
     document.body.classList.toggle('hand-fallback', on && HAND.state === 'failed');
@@ -1680,7 +1868,7 @@
       if (CAM.on) {
         hint(retrying
           ? '손뼈 추적을 다시 연결했어요 — 이제 손이 X-ray 뼈로 보여요'
-          : '손뼈 추적이 켜졌어요 — 손이 X-ray 뼈로 나타나고, 그 손으로 공을 톡! 칠 수 있어요', 5200);
+          : '손뼈 추적이 켜졌어요 — 그 손으로 공을 톡! 치거나, 오므려 잡아 던져 보세요', 5200);
       }
     }).catch(function (err) {
       if (HAND.gen !== gen) return;
@@ -1721,6 +1909,7 @@
     HAND.hands.length = 0;
     HAND.present = false;
     HAND.detFails = 0;
+    releaseGrabs();
     if (old) { try { old.close(); } catch (e) {} }
     if (HAND.delegate !== 'CPU') {
       handBoot('CPU', true);
@@ -1910,6 +2099,7 @@
       h.seen = ts;
       h.lost = 0;
       h.fade = Math.min(1, h.fade + dt * 9);
+      handGesture(h, dt);
       next.push(h);
     }
 
@@ -1919,6 +2109,11 @@
       var lh = prev[q];
       lh.lost += dt;
       lh.fade -= dt * 3.6;
+      // 손이 화면에서 사라지면 잡고 있던 공을 놓아 준다
+      if (lh.lost > 0.18) {
+        var lg = GRAB.slots[lh.slot];
+        if (lg && lg.on) grabRelease(lg, true);
+      }
       if (lh.fade <= 0.05 || lh.lost > 0.45) continue;
       for (var j2 = 0; j2 < 21; j2++) {
         var jj = lh.joints[j2];
@@ -1949,6 +2144,11 @@
     for (var i = 0; i < HAND.hands.length; i++) {
       var h = HAND.hands[i];
       if (h.fade < 0.4) continue;
+      // 잡으려고 오므린 손은 공을 치지 않는다 — 잡을 공을 쳐내면 잡을 수가 없다
+      var gs = GRAB.slots[h.slot];
+      if (gs && gs.on) continue;
+      var m = h.metric;
+      if (m && ((m.pinch < PINCH_ON && m.indexCurl > 0.55) || (m.tipPalm < FIST_ON && m.curl < FIST_CURL))) continue;
       var nodes = h.joints;
       for (var n = -1; n < nodes.length; n++) {
         var j = n < 0 ? h.palm : nodes[n];
@@ -1958,7 +2158,7 @@
         var tip = n >= 0 && TIPS.indexOf(n) >= 0;
         for (var k = 0; k < balls.length; k++) {
           var b = balls[k];
-          if (b.cd > 0) continue;
+          if (b.cd > 0 || b.held) continue;
           // 이전→지금 자국(선분)까지의 거리 — 빠르게 지나가도 뚫고 지나가지 않는다
           var d = distToSegment(b.x, b.y, j.px, j.py, j.x, j.y);
           var rad = b.r + pad + (tip ? 5 : 0) + (n < 0 ? b.r * 0.18 : 0);
@@ -1973,6 +2173,226 @@
           b.cd = 0.13;
           HAND.hits++;
         }
+      }
+    }
+  }
+
+  /* ══════════════════════════════════════════════════
+     손으로 잡기(Grab) · 던지기(Throw)
+     - 핀치(엄지 끝 4 ↔ 검지 끝 8) 또는 주먹(손끝이 손바닥에 모임)을
+       감지해 손 위치에서 가장 가까운 공 하나를 잡는다(손마다 1개, 최대 2개).
+     - 잡힌 공은 손을 따라오고, 최근 이동 속도(EMA)를 쌓아 두었다가
+       손을 펴는 순간 감도 배율을 곱해 던진다.
+     - 천천히 놓으면 제자리에서 살며시 떨어진다.
+     ══════════════════════════════════════════════════ */
+  var GRAB = {
+    slots: {},          // 손 slot(0·1) → 잡기 상태
+    grabs: 0,           // 확인용: 잡은 횟수
+    throws: 0,          // 확인용: 던진 횟수
+    lastThrowSpeed: 0,
+    hinted: false
+  };
+
+  var PINCH_ON = 0.62, PINCH_OFF = 0.84;    // 엄지–검지 거리 / 손바닥 길이
+  var FIST_ON = 1.15, FIST_OFF = 1.55;      // 손끝–손바닥중심 최대 거리 / 손바닥 길이
+  var FIST_CURL = 0.74;                     // 손끝–손가락뿌리 거리 / 손바닥 길이
+  var FIST_CURL_OFF = 0.96;
+
+  // 손 모양을 재서 핀치·주먹인지 판단한다(손 크기에 맞춰 정규화)
+  function pinchFist(h) {
+    var J = h.joints;
+    var pl = hypot(J[9].x - J[0].x, J[9].y - J[0].y);   // 손목 → 가운뎃손가락 뿌리
+    if (pl < 6) pl = 6;
+    var pinch = hypot(J[4].x - J[8].x, J[4].y - J[8].y) / pl;
+    var tipPalm = 0, curl = 0, tips = [8, 12, 16, 20], mcps = [5, 9, 13, 17];
+    for (var i = 0; i < 4; i++) {
+      var tip = J[tips[i]], mcp = J[mcps[i]];
+      var dp = hypot(tip.x - h.palm.x, tip.y - h.palm.y) / pl;
+      var dc = hypot(tip.x - mcp.x, tip.y - mcp.y) / pl;
+      if (dp > tipPalm) tipPalm = dp;
+      if (dc > curl) curl = dc;
+    }
+    // 검지가 펴져 있는지 — 주먹과 핀치를 가른다(주먹은 검지 끝도 손바닥에 붙는다)
+    var indexCurl = hypot(J[8].x - J[5].x, J[8].y - J[5].y) / pl;
+    return { pl: pl, pinch: pinch, tipPalm: tipPalm, curl: curl, indexCurl: indexCurl };
+  }
+
+  // 잡는 지점 — 핀치는 엄지·검지 중점, 주먹은 손바닥 중심
+  function grabPoint(h, mode) {
+    var J = h.joints;
+    if (mode === 'pinch') return { x: (J[4].x + J[8].x) * 0.5, y: (J[4].y + J[8].y) * 0.5 };
+    return { x: h.palm.x, y: h.palm.y };
+  }
+
+  function grabSlot(slot) {
+    var g = GRAB.slots[slot];
+    if (!g) {
+      g = GRAB.slots[slot] = {
+        slot: slot, on: false, mode: '', ball: null,
+        ax: 0, ay: 0, vx: 0, vy: 0, hold: 0, cool: 0, glow: 0
+      };
+    }
+    return g;
+  }
+
+  function nearestBall(p, reach) {
+    var best = null, bestD = 1e9;
+    for (var i = 0; i < balls.length; i++) {
+      var b = balls[i];
+      if (b.held || b.cd > 0.1) continue;
+      var d = hypot(b.x - p.x, b.y - p.y);
+      if (d > b.r + reach) continue;
+      if (d < bestD) { bestD = d; best = b; }
+    }
+    return best;
+  }
+
+  function attachBall(g, h, mode, b) {
+    var p = grabPoint(h, mode);
+    g.ball = b;
+    g.mode = mode;
+    g.ax = p.x; g.ay = p.y;
+    g.vx = 0; g.vy = 0;
+    b.held = 'hand'; b.holdSlot = h.slot; b.holdMode = mode;
+    b.hoffx = b.x - p.x; b.hoffy = b.y - p.y;
+    b.holdTX = b.x; b.holdTY = b.y;
+    b.cd = 0;
+    b.sqV += 3.2; b.sqAng = 0;
+    GRAB.grabs++;
+    playGrab();
+    effects.push({ kind: 'ring', x: b.x, y: b.y, r: b.r * 0.55, rMax: b.r * 2.1, t: 0, life: 0.5, color: BALLS_COLOR[b.tex].ink });
+    effects.push({ kind: 'ring', x: b.x, y: b.y, r: b.r * 0.92, rMax: b.r * 1.5, t: 0, life: 0.3, color: BALLS_COLOR[b.tex].body });
+    if (!GRAB.hinted) { GRAB.hinted = true; hint('잡았어요 — 손을 움직여 옮기고, 손을 활짝 펴면 던져요', 3600); }
+  }
+
+  // 던질 때 퍼지는 링·점·"휙!"
+  function throwFx(b, power) {
+    var col = BALLS_COLOR[b.tex % 3];
+    effects.push({ kind: 'ring', x: b.x, y: b.y, r: b.r * 0.7, rMax: b.r * (2.0 + power * 1.7), t: 0, life: 0.34, color: col.ink });
+    var n = 3 + Math.round(power * 4);
+    for (var i = 0; i < n; i++) {
+      var a = rand(0, TAU), sp = rand(70, 280) * (0.5 + power);
+      effects.push({
+        kind: 'dot', x: b.x, y: b.y,
+        vx: Math.cos(a) * sp - b.vx * 0.06, vy: Math.sin(a) * sp - b.vy * 0.06,
+        r: rand(1.8, 4.2), t: 0, life: rand(0.24, 0.5), color: i % 2 ? col.ink : col.body, drag: 5
+      });
+    }
+    if (power > 0.45 && Math.random() < 0.6) {
+      effects.push({
+        kind: 'word', x: b.x, y: b.y - b.r * 0.4, t: 0, life: 0.62, text: '휙!',
+        color: isLight() ? '#2b2118' : '#ffffff', rot: rand(-0.15, 0.15)
+      });
+    }
+  }
+
+  // 손을 펴거나 사라졌을 때 — 속도가 있으면 던지고, 없으면 살며시 놓는다
+  function grabRelease(g, gentle) {
+    var b = g.ball;
+    if (b) {
+      var k = 1.02 * clamp(SET.sens, 0.4, 2.4);   // 던지기 배율은 감도와 함께
+      var vx = g.vx * k, vy = g.vy * k;
+      var vsp = hypot(vx, vy);
+      if (gentle || hypot(g.vx, g.vy) < 150) {
+        b.vx = g.vx * 0.3; b.vy = g.vy * 0.3;
+        b.boost = clamp(hypot(b.vx, b.vy), 0, 420);
+        playDrop();
+      } else {
+        if (vsp > 2900) { vx *= 2900 / vsp; vy *= 2900 / vsp; vsp = 2900; }
+        b.vx = vx; b.vy = vy;
+        b.boost = Math.min(3000, b.boost + vsp * 1.15);
+        b.ang = Math.atan2(vy, vx);
+        b.sqV += clamp(vsp / 260, 2, 9); b.sqAng = Math.atan2(vy, vx);
+        b.flash = 1;
+        playThrow(clamp(vsp / 2200, 0.15, 1));
+        throwFx(b, clamp(vsp / 1900, 0.2, 1));
+        GRAB.throws++; GRAB.lastThrowSpeed = Math.round(vsp);
+      }
+      b.cd = 0.22;
+      b.held = null; b.holdSlot = null; b.holdMode = '';
+    }
+    g.on = false; g.ball = null; g.mode = ''; g.hold = 0; g.glow = 0;
+    g.vx = 0; g.vy = 0;
+    g.cool = 0.18;
+  }
+
+  // 매 프레임 — 손가락 모양으로 잡기/놓기를 정하고, 잡은 공을 손에 붙여 둔다
+  function handGesture(h, dt) {
+    var g = grabSlot(h.slot);
+    var m = pinchFist(h);
+    h.metric = m;
+    if (g.cool > 0) g.cool = Math.max(0, g.cool - dt);
+    var pinchOn = m.pinch < PINCH_ON && m.indexCurl > 0.55;
+    var fistOn = m.tipPalm < FIST_ON && m.curl < FIST_CURL;
+    if (!g.on) {
+      if ((pinchOn || fistOn) && g.cool <= 0) {
+        g.hold += dt;
+        if (g.hold >= 0.032) {           // 두 프레임쯤 유지되어야 잡기 시작(떨림 방지)
+          g.on = true;
+          g.mode = pinchOn ? 'pinch' : 'fist';
+          var p0 = grabPoint(h, g.mode);
+          g.ax = p0.x; g.ay = p0.y;
+          g.vx = 0; g.vy = 0;
+          g.glow = 0.4;
+          var b0 = nearestBall(p0, clamp(Math.min(W, H) * 0.07, 26, 66));
+          if (b0) attachBall(g, h, g.mode, b0);
+        }
+      } else {
+        g.hold = 0;
+      }
+      return;
+    }
+
+    // 잡은 채로 손을 폈는지(히스테리시스로 천천히 풀린다)
+    var open = g.mode === 'pinch'
+      ? (m.pinch > PINCH_OFF)
+      : (m.tipPalm > FIST_OFF || m.curl > FIST_CURL_OFF);
+    if (open) { grabRelease(g, false); return; }
+
+    var p = grabPoint(h, g.mode);
+    var idt = Math.max(dt, 0.008);
+    var ivx = (p.x - g.ax) / idt, ivy = (p.y - g.ay) / idt;
+    if (hypot(ivx, ivy) < 7000) {       // 순간 튐은 버린다
+      g.vx = g.vx * 0.35 + ivx * 0.65;
+      g.vy = g.vy * 0.35 + ivy * 0.65;
+    }
+    g.ax = p.x; g.ay = p.y;
+    g.glow = Math.min(1, g.glow + dt * 5);
+    if (!g.ball) {
+      var nb = nearestBall(p, clamp(Math.min(W, H) * 0.07, 26, 66));
+      if (nb) attachBall(g, h, g.mode, nb);
+    }
+    if (g.ball) {
+      g.ball.holdTX = clamp(p.x + g.ball.hoffx, g.ball.r, Math.max(g.ball.r, W - g.ball.r));
+      g.ball.holdTY = clamp(p.y + g.ball.hoffy, g.ball.r, Math.max(g.ball.r, H - 4 - g.ball.r));
+    }
+  }
+
+  // 손이 화면에서 사라졌거나 카메라가 꺼질 때 잡고 있던 공을 안전하게 놓는다
+  function releaseGrabs() {
+    for (var s in GRAB.slots) {
+      var g = GRAB.slots[s];
+      if (g && g.on) grabRelease(g, true);
+    }
+    for (var i = 0; i < balls.length; i++) {
+      if (balls[i].held === 'hand') { balls[i].held = null; balls[i].holdSlot = null; }
+    }
+  }
+
+  function releasePointerHold(gentle) {
+    for (var id in pointers) {
+      var p = pointers[id];
+      if (p && p.held) {
+        var b = p.held;
+        if (gentle) {
+          b.vx = p.vx * 0.3; b.vy = p.vy * 0.3;
+          b.boost = clamp(hypot(b.vx, b.vy), 0, 420);
+        } else {
+          b.vx = p.vx * 1.05; b.vy = p.vy * 1.05;
+          b.boost = clamp(hypot(b.vx, b.vy), 0, 3000);
+        }
+        b.cd = 0.22; b.held = null; b.holdPtr = 0;
+        p.held = null;
       }
     }
   }
@@ -2378,6 +2798,56 @@
     ctx.globalAlpha = 1;
   }
 
+  // 잡은 손 — 엄지·검지(또는 손바닥)가 빛나고, 공 주변으로 빛무리가 번진다
+  function drawGrabAura() {
+    if (!CAM.on || !CAM.ready || HAND.state !== 'ready') return;
+    var R = clamp(Math.min(W, H) * 0.06, 24, 66);
+    for (var s in GRAB.slots) {
+      var g = GRAB.slots[s];
+      if (!g || !g.on) continue;
+      var h = null;
+      for (var i = 0; i < HAND.hands.length; i++) if (HAND.hands[i].slot === g.slot) h = HAND.hands[i];
+      if (!h) continue;
+      var a = clamp(h.fade, 0, 1) * (g.ball ? 0.95 : 0.42) * (0.55 + 0.45 * g.glow);
+      var col = g.ball ? BALLS_COLOR[g.ball.tex].glow : 'rgba(150,238,255,';
+      var x = g.ax, y = g.ay;
+      var pulse = 0.5 + 0.5 * Math.sin(tNow * 7);
+      ctx.save();
+      var gr = ctx.createRadialGradient(x, y, 0, x, y, R * 1.5);
+      gr.addColorStop(0, col + '0.55)');
+      gr.addColorStop(0.45, col + '0.18)');
+      gr.addColorStop(1, col + '0)');
+      ctx.globalAlpha = a * (0.5 + 0.2 * pulse);
+      ctx.fillStyle = gr;
+      ctx.beginPath(); ctx.arc(x, y, R * 1.5, 0, TAU); ctx.fill();
+
+      ctx.globalAlpha = a * 0.8;
+      ctx.strokeStyle = col + '0.85)';
+      ctx.lineWidth = 1.8 + pulse * 1.2;
+      ctx.shadowColor = col + '1)';
+      ctx.shadowBlur = 16;
+      ctx.beginPath(); ctx.arc(x, y, R * (0.62 + 0.12 * pulse), 0, TAU); ctx.stroke();
+
+      // 잡는 데 쓰는 관절(엄지 끝·검지 끝 또는 손바닥)을 밝게
+      var J = h.joints;
+      var pts = g.mode === 'pinch' ? [J[4], J[8]] : null;
+      ctx.shadowBlur = 20;
+      ctx.globalAlpha = a;
+      ctx.fillStyle = 'rgba(255,255,255,.95)';
+      if (pts) {
+        for (var k = 0; k < pts.length; k++) {
+          ctx.beginPath(); ctx.arc(pts[k].x, pts[k].y, 5.2 + pulse * 1.6, 0, TAU); ctx.fill();
+        }
+      } else {
+        ctx.beginPath(); ctx.arc(x, y, 6 + pulse * 2, 0, TAU); ctx.fill();
+        ctx.globalAlpha = a * 0.32;
+        ctx.beginPath(); ctx.arc(x, y, R * 0.42, 0, TAU); ctx.fill();
+      }
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+  }
+
   /* ══════════════════════════════════════════════
      UI
      ══════════════════════════════════════════════ */
@@ -2473,6 +2943,7 @@
     if (!p) return;
     var h = Math.ceil(p.getBoundingClientRect().height);
     document.body.classList.toggle('campanel-wrap', h > 52);   // 좁은 화면에서 두 줄이 되면 안내를 더 위로
+    if (h > 0) document.documentElement.style.setProperty('--panelh', h + 'px');
   }
 
   function setTheme(t) {
@@ -2631,6 +3102,7 @@
     for (var i = 0; i < balls.length; i++) drawShadow(balls[i], true);
     drawHands();
     drawSkeletons();
+    drawGrabAura();
     for (var j = 0; j < balls.length; j++) drawBall(balls[j]);
     drawEffects(dt);
     ctx.restore();
@@ -2663,7 +3135,7 @@
 
     // 첫 방문 안내
     setTimeout(function () {
-      if (!firstHitDone) hint('공을 손가락으로 톡! 쓸어 보세요 — 카메라를 켜면 진짜 손으로도 칠 수 있어요', 6500);
+      if (!firstHitDone) hint('공을 톡! 치거나 꾹 눌러 던져 보세요 — 카메라를 켜면 진짜 손으로 잡아 던질 수 있어요', 6500);
     }, 900);
 
     requestAnimationFrame(frame);
@@ -2684,7 +3156,15 @@
     handInit: handInit,
     handRecover: handRecover,
     feedHands: function (list, ts) { handFeed(list, ts || performance.now()); },
-    mapLandmark: mapLandmark
+    mapLandmark: mapLandmark,
+    grab: GRAB,
+    grabSlots: function () { return GRAB.slots; },
+    grabMetrics: function () {
+      return HAND.hands.map(function (h) {
+        return h.metric ? { slot: h.slot, pinch: +h.metric.pinch.toFixed(3), tipPalm: +h.metric.tipPalm.toFixed(3), curl: +h.metric.curl.toFixed(3), indexCurl: +h.metric.indexCurl.toFixed(3) } : { slot: h.slot };
+      });
+    },
+    pinchFist: pinchFist
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
