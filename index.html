@@ -2057,11 +2057,9 @@
     return p;
   }
 
-  // 뼈 채우기 — 외곽 피질골(밝은 아이스블루) / 속은 은은한 블루
+  // 뼈 채우기 — 외곽 피질골은 밝은 아이스블루, 속은 은은한 블루
   function xrayPaintBone(path, mx, my, nx, ny, w, a, k, lt, ax0, ay0, ax1, ay1) {
-    var pA2x = ax0, pA2y = ay0, pB2x = ax1, pB2y = ay1;
     var C = lt ? XRAY_C.light : XRAY_C.dark;
-    // 실제 X-ray처럼 뼈끼리 겹치면 더 밝아진다 — 검은 테두리는 두지 않는다
     var g = ctx.createLinearGradient(mx - nx * w, my - ny * w, mx + nx * w, my + ny * w);
     g.addColorStop(0, C.rim);
     g.addColorStop(0.24, C.mid);
@@ -2075,7 +2073,7 @@
     ctx.fill(path);
     ctx.shadowBlur = 0;
     // 관절(양끝)은 골간보다 피질골이 두꺼워 더 밝다 — 축 방향으로 한 번 더 덮어 준다
-    var ag = ctx.createLinearGradient(pA2x, pA2y, pB2x, pB2y);
+    var ag = ctx.createLinearGradient(ax0, ay0, ax1, ay1);
     ag.addColorStop(0, 'rgba(255,255,255,.20)');
     ag.addColorStop(0.22, 'rgba(255,255,255,0)');
     ag.addColorStop(0.78, 'rgba(255,255,255,0)');
