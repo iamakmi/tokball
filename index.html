@@ -415,9 +415,9 @@
 
   // 공마다의 색(공 몸통 · 글자색). 텍스처는 assets/*.png 와 짝을 이룬다.
   var BALLS_COLOR = [
-    { body: '#f50393', ink: '#03a4d4', glow: 'rgba(245,3,147,' },
-    { body: '#fee602', ink: '#f00090', glow: 'rgba(254,230,2,' },
-    { body: '#04a9cc', ink: '#f9e707', glow: 'rgba(4,169,204,' }
+    { body: '#f50393', ink: '#03a4d4', glow: 'rgba(245,3,147,', inkGlow: 'rgba(3,164,212,' },
+    { body: '#fee602', ink: '#f00090', glow: 'rgba(254,230,2,', inkGlow: 'rgba(240,0,144,' },
+    { body: '#04a9cc', ink: '#f9e707', glow: 'rgba(4,169,204,', inkGlow: 'rgba(249,231,7,' }
   ];
 
   function isLight() { return SET.theme === 'light'; }
@@ -1039,9 +1039,9 @@
     var sq = clamp(b.sq, -0.3, 0.85);
     ctx.save();
     ctx.translate(b.x, b.y);
-    // 잡힌 공 — 테두리가 숨쉬듯 빛나 "들려 있다"는 걸 바로 알게
+    // 잡힌 공 — 테두리가 숨쉬듯 빛나 "들려 있다"는 걸 바로 알게(공 색과 대비되는 잉크색)
     if (b.held) {
-      var gcol = BALLS_COLOR[b.tex].glow;
+      var gcol = BALLS_COLOR[b.tex].inkGlow;
       var pulse = 0.5 + 0.5 * Math.sin(tNow * 6.5 + b.seed);
       ctx.save();
       ctx.globalAlpha = 0.5 + 0.28 * pulse;
@@ -2809,7 +2809,7 @@
       for (var i = 0; i < HAND.hands.length; i++) if (HAND.hands[i].slot === g.slot) h = HAND.hands[i];
       if (!h) continue;
       var a = clamp(h.fade, 0, 1) * (g.ball ? 0.95 : 0.42) * (0.55 + 0.45 * g.glow);
-      var col = g.ball ? BALLS_COLOR[g.ball.tex].glow : 'rgba(150,238,255,';
+      var col = g.ball ? BALLS_COLOR[g.ball.tex].inkGlow : 'rgba(150,238,255,';
       var x = g.ax, y = g.ay;
       var pulse = 0.5 + 0.5 * Math.sin(tNow * 7);
       ctx.save();
